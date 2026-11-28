@@ -11,9 +11,9 @@ pool.query('SELECT 1', (err)=>{
   }
 console.log('Database connected successfully');
 const PORT= process.env.PORT || 5000
-app.listen(PORT,()=>{
-  if(err){
-    console.error('Server error', err.message)
+app.listen(PORT,(error)=>{
+  if(error){
+    console.error('Server error', error.message)
     process.exitCode = 1
     return pool.end()
   }
