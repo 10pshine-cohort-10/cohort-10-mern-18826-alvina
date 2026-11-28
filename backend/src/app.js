@@ -5,7 +5,7 @@ const app= express()
 
 app.use(express.json())
 app.use(cors())
-app.use('/',(req,res)=>{
+app.get('/',(req,res)=>{
   res.json({
      success:true,
     message:'server is running'
