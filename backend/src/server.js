@@ -1,6 +1,6 @@
-const app= require('./app')
 const dotenv= require('dotenv')
 dotenv.config()
+const app= require('./app')
 const pool= require('./config/db')
 
 pool.query('SELECT 1', (err)=>{

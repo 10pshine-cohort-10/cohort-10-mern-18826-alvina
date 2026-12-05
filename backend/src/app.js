@@ -1,5 +1,8 @@
 const express= require('express')
 const cors= require('cors')
+const routes= require('./routes/auth.routes')
+const {notFound,errorHandler}= require('./middlewares/errorHandler')
+
 
 const app= express()
 
@@ -11,6 +14,13 @@ app.get('/',(req,res)=>{
     message:'server is running'
   })
 })
+
+app.use('/auth',routes)
+app.use(notFound)
+app.use(errorHandler)
+
+
+
 module.exports= app
 
 
