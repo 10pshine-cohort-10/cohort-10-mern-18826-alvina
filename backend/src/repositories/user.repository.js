@@ -11,7 +11,7 @@ const findbyEmail= async(email)=>{
 }
 
 const findbyId= async(userId)=>{
-  const {rows}= await pool.query("SELECT id, name, email created_at FROM users WHERE id=$1",[userId])
+  const {rows}= await pool.query("SELECT id, name, email, created_at FROM users WHERE id=$1",[userId])
   return rows[0] || null
 }
 module.exports={create, findbyEmail, findbyId}

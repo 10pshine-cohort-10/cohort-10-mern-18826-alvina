@@ -1,6 +1,6 @@
 const bcrypt= require('bcryptjs')
 const jwt= require('jsonwebtoken')
-const userRepository= require('../repositories/user.repositry')
+const userRepository= require('../repositories/user.repository')
 const {AppError}= require('../middlewares/errorHandler')
 
 const SALT_ROUNDS=10
