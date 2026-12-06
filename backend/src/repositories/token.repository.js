@@ -1,7 +1,7 @@
 const pool= require('../config/db')
 
 const revoke= async({jti, expiresAt})=>{
-  await pool.query('INSERT INTO revoked_tokens (jti, expires_at) VALUES ($1, $2)',[jti, expiresAt])
+  await pool.query('INSERT INTO revoked_tokens (jti, expires_at) VALUES ($1, $2) ON CONFLICT (jti) DO NOTHING',[jti, expiresAt])
 }
 
 const isRevoked=async(jti)=>{

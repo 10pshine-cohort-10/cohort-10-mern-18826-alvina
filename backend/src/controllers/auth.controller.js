@@ -2,16 +2,23 @@ const authService= require('../services/auth.service')
 const {z}= require('zod')
 const logger= require('../config/logger')
 const {AppError}= require('../middlewares/errorHandler')
+const PASSWORD_BYTES_MESSAGE = 'Password must be at most 72 bytes'
+const isWithin72Bytes = (value) => Buffer.byteLength(value, 'utf8') <= 72
 
 const registerSchema= z.object({
+
   name:z.string().trim().min(2,'Name must be 2 to 100 characters').max(100),
   email:z.string().trim().toLowerCase().email('Invalid email address'),
-  password:z.string().min(8, 'Password must be 8 to 72 characters').max(72, 'Password must be 8 to 72 characters')
+  password:z.string()
+    .min(8, 'Password must be at least 8 characters')
+    .refine(isWithin72Bytes, PASSWORD_BYTES_MESSAGE),
 })
 
 const loginSchema= z.object({
   email: z.string().trim().toLowerCase().email('Invalid email address'),
-  password: z.string().min(8, 'Password must be 8 to 72 characters').max(72, 'Password must be 8 to 72 characters'),
+  password: z.string()
+    .min(1, 'Password is required')
+    .refine(isWithin72Bytes, PASSWORD_BYTES_MESSAGE),
 });
 
 const validate= (schema, data)=>{
@@ -52,11 +59,14 @@ const loginUser= async (req,res,next)=>{
 }
 
 const logoutUser= async(req,res,next)=>{
-   await authService.logoutUser({ jti: req.tokenJti, exp: req.tokenExp })
-logger.info({userId:req.userId}, 'user logged out')
-  res.status(200).json({
-    message:'User logged out successfully'
-  })
+  try{
+    await authService.logoutUser({ jti: req.tokenJti, exp: req.tokenExp })
+  logger.info({userId:req.userId}, 'user logged out')
+    res.status(200).json({
+      message:'User logged out successfully'})
+    }catch(err){
+      next(err)
+    }
 }
 
 const getUser= async(req,res,next)=>{

@@ -26,11 +26,14 @@ const createAuthResponse=(user)=>{
 }
 
 const registerUser= async({name, email,password})=>{
+  const passwordHash= await bcrypt.hash(password, SALT_ROUNDS)
   try{
-    const passwordHash= await bcrypt.hash(password, SALT_ROUNDS)
-    const user= await userRepository.create({name, email, passwordHash})
-    return createAuthResponse(user)
+      const user= await userRepository.create({name, email, passwordHash})
+      return createAuthResponse(user)
   }catch(err){
+    if (err.code === '23505') {
+      throw new AppError('Email already registered', 409)
+    }
     throw err
   }}
 
