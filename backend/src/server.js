@@ -1,5 +1,11 @@
 const dotenv= require('dotenv')
 dotenv.config()
+
+if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+  console.error('JWT_SECRET is not set')
+  process.exit(1)
+}
+
 const app= require('./app')
 const pool= require('./config/db')
 

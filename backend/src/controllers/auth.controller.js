@@ -51,8 +51,9 @@ const loginUser= async (req,res,next)=>{
   }
 }
 
-const logoutUser= (req,res,next)=>{
-  logger.info({userId:req.userId}, 'user logged out')
+const logoutUser= async(req,res,next)=>{
+   await authService.logoutUser({ jti: req.tokenJti, exp: req.tokenExp })
+logger.info({userId:req.userId}, 'user logged out')
   res.status(200).json({
     message:'User logged out successfully'
   })

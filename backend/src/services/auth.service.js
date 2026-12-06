@@ -2,6 +2,8 @@ const bcrypt= require('bcryptjs')
 const jwt= require('jsonwebtoken')
 const userRepository= require('../repositories/user.repository')
 const {AppError}= require('../middlewares/errorHandler')
+const { randomUUID } = require('crypto')
+const tokenRepository = require('../repositories/token.repository')
 
 const SALT_ROUNDS=10
 const DUMMY_HASH=bcrypt.hashSync('dummy', SALT_ROUNDS)
@@ -10,9 +12,9 @@ const DUMMY_HASH=bcrypt.hashSync('dummy', SALT_ROUNDS)
 const createAuthResponse=(user)=>{
   const secret = process.env.JWT_SECRET;
   if(!secret) throw new Error('JWT_SECRET is not set');
-  const token= jwt.sign({ sub: String(user.id), email: user.email },
+  const token= jwt.sign({ sub: String(user.id)},
   secret,
-  { algorithm: 'HS256', expiresIn: '1h' })
+  { algorithm: 'HS256', expiresIn: '1h' , jwtid: randomUUID()  })
   return {
     user:{
       id:user.id,
@@ -29,9 +31,6 @@ const registerUser= async({name, email,password})=>{
     const user= await userRepository.create({name, email, passwordHash})
     return createAuthResponse(user)
   }catch(err){
-    if(err.code==='23505'){
-      throw new AppError("email already registerd",409)
-    }
     throw err
   }}
 
@@ -54,5 +53,9 @@ const registerUser= async({name, email,password})=>{
   }
   }
 
+  const logoutUser= async({jti, exp})=>{
+    await tokenRepository.revoke({jti,expiresAt:new Date(exp*1000)})
+    await tokenRepository.deleteExpired()
+  }
 
-  module.exports={registerUser,loginUser,getUser}
+  module.exports={registerUser,loginUser,getUser,logoutUser }
