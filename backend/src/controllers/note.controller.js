@@ -57,7 +57,7 @@ const updateNote= async(req,res,next)=>{
 const deleteNote=async(req,res,next)=>{
   try{
     const id= parseId(req.params.id)
-    await noteService.deleteNote( req.userId,req.params.id)
+    await noteService.deleteNote(req.userId, id)
     logger.info({ userId: req.userId, noteId: id }, 'note deleted')
     res.status(200).json({ message: 'Note deleted successfully' })
   }catch(err){

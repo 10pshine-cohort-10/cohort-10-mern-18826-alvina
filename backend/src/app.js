@@ -6,8 +6,8 @@ const noteRoutes= require('./routes/notes.routes')
 
 const app= express()
 
-app.use(express.json())
 app.use(cors())
+app.use(express.json())
 app.get('/',(req,res)=>{
   res.json({
      success:true,
