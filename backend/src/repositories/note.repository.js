@@ -1,0 +1,28 @@
+const pool= require('../config/db')
+
+const create= async({userId, title, content})=>{
+  const {rows}=await pool.query("INSERT INTO notes(user_id,title,content) VALUES($1,$2,$3) RETURNING id,title,content,created_at,updated_at",[userId,title,content])
+  return rows[0]
+}
+
+const update=async({id,userId,title,content})=>{
+  const {rows}= await pool.query("UPDATE notes SET title=$3, content=$4, updated_at=NOW() WHERE id=$1 AND user_id=$2 RETURNING id,title,content,created_at,updated_at",[id,userId,title,content])
+  return rows[0]||null
+}
+
+const remove= async(id, userId)=>{
+  const result= await pool.query("DELETE FROM notes WHERE id=$1 AND user_id=$2",[id,userId])
+  return result.rowCount>0
+}
+
+const findAllByUser= async(userId,{limit,offset})=>{
+  const {rows}= await pool.query('SELECT id,title,content,created_at,updated_at FROM notes WHERE user_id=$1 ORDER BY updated_at DESC, id DESC LIMIT $2 OFFSET $3',[userId,limit,offset])
+  return rows
+}
+
+const findByIdAndUser= async(id,userId)=>{
+  const {rows}= await pool.query('SELECT id,title,content,created_at,updated_at FROM notes WHERE id=$1 AND user_id=$2',[id,userId])
+  return rows[0]||null
+}
+
+module.exports={create,update,remove,findAllByUser,findByIdAndUser}

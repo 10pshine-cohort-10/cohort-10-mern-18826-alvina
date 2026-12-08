@@ -4,6 +4,7 @@ const userRepository= require('../repositories/user.repository')
 const {AppError}= require('../middlewares/errorHandler')
 const { randomUUID } = require('crypto')
 const tokenRepository = require('../repositories/token.repository')
+const logger= require("../config/logger")
 
 const SALT_ROUNDS=10
 const DUMMY_HASH=bcrypt.hashSync('dummy', SALT_ROUNDS)
@@ -58,7 +59,11 @@ const registerUser= async({name, email,password})=>{
 
   const logoutUser= async({jti, exp})=>{
     await tokenRepository.revoke({jti,expiresAt:new Date(exp*1000)})
-    await tokenRepository.deleteExpired()
+    try{
+      await tokenRepository.deleteExpired()
+    }catch(err){
+      logger.warn({ err }, 'failed to delete expired revoked tokens')
+    }
   }
 
   module.exports={registerUser,loginUser,getUser,logoutUser }
