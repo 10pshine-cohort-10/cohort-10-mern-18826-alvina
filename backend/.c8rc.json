@@ -1,0 +1,7 @@
+{
+  "all": true,
+  "src": ["src"],
+  "include": ["src/**/*.js"],
+  "exclude": ["src/server.js"],
+  "reporter": ["text", "lcov"]
+}
