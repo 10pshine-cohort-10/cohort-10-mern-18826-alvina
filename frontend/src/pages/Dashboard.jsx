@@ -16,7 +16,11 @@ export default function Dashboard() {
 
   const handleLogout = async () => {
     setLoggingOut(true)
-    await signOut()
+    try {
+      await signOut()
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   return (

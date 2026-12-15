@@ -41,25 +41,32 @@ export const setUnAuthorizeHandler=(handler)=>{
 }
 
 export const request=async (path,{method='GET',body,auth=false}={})=>{
-  const headers={'Content-Type': 'application/json' }
-  let requestToken = null
-  if(auth){
-    requestToken=getToken()
-    if(requestToken)
-      headers.Authorization = `Bearer ${requestToken}`
-  }
-
-  const response= await fetch(`${API_URL}${path}`,{
-    method,headers,body:body?JSON.stringify(body):undefined
-  })
-  const data = await response.json().catch(() => null)
-
-  if (!response.ok) {
-    if (response.status === 401 && (!auth || requestToken === getToken())) {
-      onUnAuthorized?.()
+  try {
+    const headers={'Content-Type': 'application/json' }
+    let requestToken = null
+    if(auth){
+      requestToken=getToken()
+      if(requestToken)
+        headers.Authorization = `Bearer ${requestToken}`
     }
-    throw new ApiError(data?.message || 'Something went wrong', response.status, data?.errors)
-  }
 
-  return data
+    const response= await fetch(`${API_URL}${path}`,{
+      method,headers,body:body?JSON.stringify(body):undefined
+    })
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      if (response.status === 401 && (!auth || requestToken === getToken())) {
+        onUnAuthorized?.()
+      }
+      throw new ApiError(data?.message || 'Something went wrong', response.status, data?.errors)
+    }
+
+    return data
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error
+    }
+    throw new ApiError('Unable to contact the server. Check your connection and try again.', 0)
+  }
 }

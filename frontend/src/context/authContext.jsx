@@ -5,6 +5,7 @@ import { AuthContext } from './authContext'
 
 export default function AuthProvider({children}){
   const[user,setUser]=useState(null)
+  const [sessionError,setSessionError]=useState(null)
   const [loading,setLoading]=useState(()=>{
     return Boolean(getToken())
   })
@@ -17,42 +18,61 @@ export default function AuthProvider({children}){
     return () => setUnAuthorizeHandler(null)
   }, [])
 
-  useEffect(()=>{
+  const restoreSession = useCallback(async () => {
     if(!getToken()) {
-      return undefined
+      setLoading(false)
+      setSessionError(null)
+      return
     }
-    let cancelled=false
-    authApi.getProfile().then((profile)=>{
-      if(!cancelled) setUser(profile)
-    }).catch((error)=>{
-      if (!cancelled) {
-        if (error?.status === 401 || error?.status === 403) {
-          clearToken()
-          setUser(null)
-        }
+
+    setLoading(true)
+    setSessionError(null)
+    try {
+      const profile = await authApi.getProfile()
+      setUser(profile)
+    } catch (error) {
+      if (error?.status === 401 || error?.status === 403) {
+        clearToken()
+        setUser(null)
+      } else {
+        setSessionError('We could not restore your session. Please try again.')
       }
-    }).finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return()=>{
-      cancelled=true
+    } finally {
+      setLoading(false)
     }
-  },[])
+  }, [])
+
+  useEffect(()=>{
+    const restoreTimer = setTimeout(restoreSession, 0)
+    return () => clearTimeout(restoreTimer)
+  },[restoreSession])
 
   const signIn = useCallback(async (credentials) => {
-    const { user: loggedInUser, token } = await authApi.login(credentials)
-    if (!setToken(token)) {
-      throw new Error('Could not save your session. Please allow browser storage and try again.')
+    try {
+      const { user: loggedInUser, token } = await authApi.login(credentials)
+      if (!setToken(token)) {
+        throw new Error('Could not save your session. Please allow browser storage and try again.')
+      }
+      setSessionError(null)
+      setUser(loggedInUser)
+    } catch (error) {
+      console.error('Sign-in failed:', error)
+      throw error
     }
-    setUser(loggedInUser)
   }, [])
 
   const signUp = useCallback(async (details) => {
-    const { user: newUser, token } = await authApi.register(details)
-    if (!setToken(token)) {
-      throw new Error('Could not save your session. Please allow browser storage and try again.')
+    try {
+      const { user: newUser, token } = await authApi.register(details)
+      if (!setToken(token)) {
+        throw new Error('Could not save your session. Please allow browser storage and try again.')
+      }
+      setSessionError(null)
+      setUser(newUser)
+    } catch (error) {
+      console.error('Sign-up failed:', error)
+      throw error
     }
-    setUser(newUser)
   }, [])
 
   const signOut = useCallback(async () => {
@@ -71,8 +91,8 @@ export default function AuthProvider({children}){
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, signIn, signUp, signOut }),
-    [user, loading, signIn, signUp, signOut]
+    () => ({ user, loading, sessionError, retrySession: restoreSession, signIn, signUp, signOut }),
+    [user, loading, sessionError, restoreSession, signIn, signUp, signOut]
   )
 
   return (<AuthContext.Provider value={value}>
