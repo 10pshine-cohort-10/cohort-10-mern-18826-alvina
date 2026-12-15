@@ -1,0 +1,4 @@
+module.exports = {
+  require: ['test/setup.js'],
+  spec: ['test/**/*.test.js'],
+}
