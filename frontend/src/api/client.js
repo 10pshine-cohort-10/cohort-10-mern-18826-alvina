@@ -2,18 +2,18 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replac
 const TOKEN_KEY = 'token'
 
 export class ApiError extends Error {
-  constructor(message, status, details = []) {
+  constructor(message, status, errors = []) {
     super(message)
     this.name = 'ApiError'
     this.status = status
-    this.details = details
+    this.errors = errors
   }
 }
 
 export const getToken=()=>{
   try{
     return localStorage.getItem(TOKEN_KEY)
-  }catch(err){
+  }catch{
     return null
   }
 }
@@ -21,14 +21,18 @@ export const getToken=()=>{
 export const setToken = (token) => {
   try {
     localStorage.setItem(TOKEN_KEY, token)
+    return true
   } catch {
+    return false
   }
 }
 
 export const clearToken=()=>{
   try{
     localStorage.removeItem(TOKEN_KEY)
-  }catch(err){}
+  }catch{
+    // Storage may be unavailable; the in-memory session is already cleared.
+  }
 }
 
 let onUnAuthorized=null
@@ -38,10 +42,11 @@ export const setUnAuthorizeHandler=(handler)=>{
 
 export const request=async (path,{method='GET',body,auth=false}={})=>{
   const headers={'Content-Type': 'application/json' }
+  let requestToken = null
   if(auth){
-    const token=getToken()
-    if(token) 
-      headers.Authorization = `Bearer ${token}`
+    requestToken=getToken()
+    if(requestToken)
+      headers.Authorization = `Bearer ${requestToken}`
   }
 
   const response= await fetch(`${API_URL}${path}`,{
@@ -50,10 +55,10 @@ export const request=async (path,{method='GET',body,auth=false}={})=>{
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
-    if (response.status === 401) {
+    if (response.status === 401 && (!auth || requestToken === getToken())) {
       onUnAuthorized?.()
     }
-    throw new ApiError(data?.message || 'Something went wrong', response.status, data?.details)
+    throw new ApiError(data?.message || 'Something went wrong', response.status, data?.errors)
   }
 
   return data

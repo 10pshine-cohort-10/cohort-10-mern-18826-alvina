@@ -5,6 +5,7 @@ import FormError from "../components/FormError";
 import TextField from "../components/TextField";
 import { useAuth } from "../hooks/useAuth";
 import { validateLogin } from "../utils/validators";
+import { ApiError } from "../api/client";
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -32,7 +33,7 @@ export default function Login() {
       await signIn({ email: form.email.trim(), password: form.password });
       // Login ke baad GuestRoute khud dashboard par bhej deta hai
     } catch (err) {
-      setErrors(err.details?.length ? err.details : [err.message]);
+      setErrors(err instanceof ApiError && err.errors?.length ? err.errors : [err.message]);
       setSubmitting(false);
     }
   };
