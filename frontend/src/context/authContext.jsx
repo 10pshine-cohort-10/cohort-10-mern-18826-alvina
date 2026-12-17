@@ -18,36 +18,41 @@ export default function AuthProvider({ children }) {
     return () => setUnAuthorizeHandler(null)
   }, [])
 
-  const restoreSession = useCallback(async () => {
-    // Is koshish ka token yaad rakho, taake late jawab ko pehchan saken
-    const attemptToken = getToken()
-    if (!attemptToken) {
-      setLoading(false)
-      setSessionError(null)
-      return
-    }
+const restoreSession = useCallback(async () => {
+  setSessionError(null)
 
-    setLoading(true)
-    setSessionError(null)
+  try {
+    // Token beech mein badal jaye to naye token se dobara koshish karo
+    for (;;) {
+      const attemptToken = getToken()
+      // Token hat chuka hai (logout), to restore karne ko kuch nahi
+      if (!attemptToken) return
 
-    try {
-      const profile = await authApi.getProfile()
-      // Agar beech mein naya login ya logout ho gaya to purane jawab ko ignore karo
-      if (getToken() === attemptToken) setUser(profile)
-    } catch (error) {
-      // Naya session aa chuka hai to uska token mat chhedo
-      if (getToken() !== attemptToken) return
+      setLoading(true)
 
-      if (error?.status === 401 || error?.status === 403) {
-        clearToken()
-        setUser(null)
-      } else {
-        setSessionError('We could not restore your session. Please try again.')
+      try {
+        const profile = await authApi.getProfile()
+        if (getToken() !== attemptToken) continue
+
+        setUser(profile)
+        return
+      } catch (error) {
+        // Purane token ka error naye session par asar na kare
+        if (getToken() !== attemptToken) continue
+
+        if (error?.status === 401 || error?.status === 403) {
+          clearToken()
+          setUser(null)
+        } else {
+          setSessionError('We could not restore your session. Please try again.')
+        }
+        return
       }
-    } finally {
-      setLoading(false)
     }
-  }, [])
+  } finally {
+    setLoading(false)
+  }
+}, [])
 
   useEffect(() => {
     const restoreTimer = setTimeout(restoreSession, 0)
