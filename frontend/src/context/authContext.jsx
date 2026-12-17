@@ -1,12 +1,12 @@
-import { useState,useEffect,useCallback,useMemo} from "react";
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import * as authApi from '../api/authApi'
-import { getToken,setUnAuthorizeHandler,setToken,clearToken } from "../api/client";
-import { AuthContext } from './authContext'
+import { getToken, setUnAuthorizeHandler, setToken, clearToken } from '../api/client'
+import { AuthContext } from './authContext.js'
 
-export default function AuthProvider({children}){
-  const[user,setUser]=useState(null)
-  const [sessionError,setSessionError]=useState(null)
-  const [loading,setLoading]=useState(()=>{
+export default function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [sessionError, setSessionError] = useState(null)
+  const [loading, setLoading] = useState(() => {
     return Boolean(getToken())
   })
 
@@ -19,7 +19,9 @@ export default function AuthProvider({children}){
   }, [])
 
   const restoreSession = useCallback(async () => {
-    if(!getToken()) {
+    // Is koshish ka token yaad rakho, taake late jawab ko pehchan saken
+    const attemptToken = getToken()
+    if (!attemptToken) {
       setLoading(false)
       setSessionError(null)
       return
@@ -27,10 +29,15 @@ export default function AuthProvider({children}){
 
     setLoading(true)
     setSessionError(null)
+
     try {
       const profile = await authApi.getProfile()
-      setUser(profile)
+      // Agar beech mein naya login ya logout ho gaya to purane jawab ko ignore karo
+      if (getToken() === attemptToken) setUser(profile)
     } catch (error) {
+      // Naya session aa chuka hai to uska token mat chhedo
+      if (getToken() !== attemptToken) return
+
       if (error?.status === 401 || error?.status === 403) {
         clearToken()
         setUser(null)
@@ -42,10 +49,10 @@ export default function AuthProvider({children}){
     }
   }, [])
 
-  useEffect(()=>{
+  useEffect(() => {
     const restoreTimer = setTimeout(restoreSession, 0)
     return () => clearTimeout(restoreTimer)
-  },[restoreSession])
+  }, [restoreSession])
 
   const signIn = useCallback(async (credentials) => {
     try {
@@ -79,12 +86,8 @@ export default function AuthProvider({children}){
     const logoutRequest = authApi.logout()
     clearToken()
     setUser(null)
-
     try {
-      await Promise.race([
-        logoutRequest,
-        new Promise((resolve) => setTimeout(resolve, 3000)),
-      ])
+      await Promise.race([logoutRequest, new Promise((resolve) => setTimeout(resolve, 3000))])
     } catch (error) {
       console.warn('Server logout failed:', error)
     }
@@ -95,8 +98,5 @@ export default function AuthProvider({children}){
     [user, loading, sessionError, restoreSession, signIn, signUp, signOut]
   )
 
-  return (<AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

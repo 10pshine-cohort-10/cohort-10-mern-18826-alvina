@@ -11,7 +11,8 @@ const MAX_PASSWORD_BYTES = 72
 const byteLength = (value) => new TextEncoder().encode(value).length
 
 const isValidEmail = (value) => {
-  const email = value.trim()
+  // Backend pehle trim aur lowercase karta hai, phir format dekhta hai. Yahan bhi wahi tarteeb
+  const email = value.trim().toLowerCase()
   return email.length <= MAX_EMAIL_LENGTH && EMAIL_REGEX.test(email)
 }
 

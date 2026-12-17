@@ -10,10 +10,10 @@ export class ApiError extends Error {
   }
 }
 
-export const getToken=()=>{
-  try{
+export const getToken = () => {
+  try {
     return localStorage.getItem(TOKEN_KEY)
-  }catch{
+  } catch {
     return null
   }
 }
@@ -27,36 +27,40 @@ export const setToken = (token) => {
   }
 }
 
-export const clearToken=()=>{
-  try{
+export const clearToken = () => {
+  try {
     localStorage.removeItem(TOKEN_KEY)
-  }catch{
+  } catch {
     // Storage may be unavailable; the in-memory session is already cleared.
   }
 }
 
-let onUnAuthorized=null
-export const setUnAuthorizeHandler=(handler)=>{
+let onUnAuthorized = null
+export const setUnAuthorizeHandler = (handler) => {
   onUnAuthorized = handler
 }
 
-export const request=async (path,{method='GET',body,auth=false}={})=>{
+export const request = async (path, { method = 'GET', body, auth = false } = {}) => {
   try {
-    const headers={'Content-Type': 'application/json' }
+    const headers = { 'Content-Type': 'application/json' }
     let requestToken = null
-    if(auth){
-      requestToken=getToken()
-      if(requestToken)
-        headers.Authorization = `Bearer ${requestToken}`
+    if (auth) {
+      requestToken = getToken()
+      if (requestToken) headers.Authorization = `Bearer ${requestToken}`
     }
 
-    const response= await fetch(`${API_URL}${path}`,{
-      method,headers,body:body?JSON.stringify(body):undefined
+    const response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
     })
+
     const data = await response.json().catch(() => null)
 
     if (!response.ok) {
-      if (response.status === 401 && (!auth || requestToken === getToken())) {
+      // Sirf authenticated request ka 401, aur sirf tab jab token abhi bhi wahi ho.
+      // Galat password wale login (auth: false) ya purani request ka late 401 kisi session ko nahi mitata
+      if (response.status === 401 && auth && requestToken && requestToken === getToken()) {
         onUnAuthorized?.()
       }
       throw new ApiError(data?.message || 'Something went wrong', response.status, data?.errors)
