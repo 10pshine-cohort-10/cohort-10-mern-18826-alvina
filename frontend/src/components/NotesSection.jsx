@@ -4,6 +4,7 @@ import ConfirmDialog from './ConfirmDialog'
 import FormError from './FormError'
 import NoteCard from './NoteCard'
 import NoteForm from './NoteForm'
+import AccessibleModal from './AccessibleModal'
 import { useNotes } from '../hooks/useNotes'
 
 export default function NotesSection() {
@@ -140,18 +141,13 @@ export default function NotesSection() {
       )}
 
       {(editing === 'new' || editingNote) && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-[#26332c]/45 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setEditing(null)
-          }}
+        <AccessibleModal
+          labelledBy="note-editor-title"
+          onClose={() => setEditing(null)}
+          backdropClassName="bg-[#26332c]/45 backdrop-blur-sm"
+          panelClassName="w-full max-w-2xl rounded-2xl border border-[#d6d8ca] bg-[#fffdf4] p-2 shadow-[0_24px_70px_rgba(38,51,44,0.28)]"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={editing === 'new' ? 'New note' : 'Edit note'}
-            className="w-full max-w-2xl rounded-2xl border border-[#d6d8ca] bg-[#fffdf4] p-2 shadow-[0_24px_70px_rgba(38,51,44,0.28)]"
-          >
+          <span id="note-editor-title" className="sr-only">{editing === 'new' ? 'New note' : 'Edit note'}</span>
             <NoteForm
               note={editingNote || undefined}
               onSubmit={async (data) => {
@@ -161,8 +157,7 @@ export default function NotesSection() {
               }}
               onCancel={() => setEditing(null)}
             />
-          </div>
-        </div>
+        </AccessibleModal>
       )}
     </section>
   )

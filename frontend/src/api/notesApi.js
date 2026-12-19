@@ -16,11 +16,11 @@ const readNote = (res) => {
   return res.note
 }
 
-export const getNotes = async ({ limit = 20, offset = 0, search = '' } = {}) => {
+export const getNotes = async ({ limit = 20, offset = 0, search = '', sessionToken } = {}) => {
   try {
     const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
     if (search.trim()) params.set('search', search.trim())
-    const res = await request(`/notes?${params.toString()}`, { auth: true })
+    const res = await request(`/notes?${params.toString()}`, { auth: true, sessionToken })
     return readNotes(res) // { notes: [...] }
   } catch (error) {
     console.error('Load notes request failed:', error)
@@ -28,9 +28,9 @@ export const getNotes = async ({ limit = 20, offset = 0, search = '' } = {}) => 
   }
 }
 
-export const createNote = async ({ title, content }) => {
+export const createNote = async ({ title, content, sessionToken }) => {
   try {
-    const res = await request('/notes', { method: 'POST', body: { title, content }, auth: true })
+    const res = await request('/notes', { method: 'POST', body: { title, content }, auth: true, sessionToken })
     return readNote(res) // { note }
   } catch (error) {
     console.error('Create note request failed:', error)
@@ -38,9 +38,9 @@ export const createNote = async ({ title, content }) => {
   }
 }
 
-export const updateNote = async (id, { title, content }) => {
+export const updateNote = async (id, { title, content, sessionToken }) => {
   try {
-    const res = await request(`/notes/${id}`, { method: 'PUT', body: { title, content }, auth: true })
+    const res = await request(`/notes/${id}`, { method: 'PUT', body: { title, content }, auth: true, sessionToken })
     return readNote(res)
   } catch (error) {
     console.error('Update note request failed:', error)
@@ -48,9 +48,9 @@ export const updateNote = async (id, { title, content }) => {
   }
 }
 
-export const deleteNote = async (id) => {
+export const deleteNote = async (id, { sessionToken } = {}) => {
   try {
-    return await request(`/notes/${id}`, { method: 'DELETE', auth: true })
+    return await request(`/notes/${id}`, { method: 'DELETE', auth: true, sessionToken })
   } catch (error) {
     console.error('Delete note request failed:', error)
     throw error

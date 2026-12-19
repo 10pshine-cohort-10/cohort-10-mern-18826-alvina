@@ -40,12 +40,12 @@ export const setUnAuthorizeHandler = (handler) => {
   onUnAuthorized = handler
 }
 
-export const request = async (path, { method = 'GET', body, auth = false } = {}) => {
+export const request = async (path, { method = 'GET', body, auth = false, sessionToken } = {}) => {
   try {
     const headers = { 'Content-Type': 'application/json' }
     let requestToken = null
     if (auth) {
-      requestToken = getToken()
+      requestToken = sessionToken || getToken()
       if (requestToken) headers.Authorization = `Bearer ${requestToken}`
     }
 

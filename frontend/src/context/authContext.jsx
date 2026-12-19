@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import * as authApi from '../api/authApi'
 import { getToken, setUnAuthorizeHandler, setToken, clearToken } from '../api/client'
 import { AuthContext } from './authContext.js'
@@ -9,11 +9,14 @@ export default function AuthProvider({ children }) {
   const [loading, setLoading] = useState(() => {
     return Boolean(getToken())
   })
+  const authAttempt = useRef(0)
 
   useEffect(() => {
     setUnAuthorizeHandler(() => {
       clearToken()
+      authAttempt.current += 1
       setUser(null)
+      setLoading(false)
     })
     return () => setUnAuthorizeHandler(null)
   }, [])
@@ -55,13 +58,28 @@ const restoreSession = useCallback(async () => {
 }, [])
 
   useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key !== 'token') return
+      authAttempt.current += 1
+      setUser(null)
+      setSessionError(null)
+      setLoading(Boolean(event.newValue))
+      if (event.newValue) restoreSession()
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [restoreSession])
+
+  useEffect(() => {
     const restoreTimer = setTimeout(restoreSession, 0)
     return () => clearTimeout(restoreTimer)
   }, [restoreSession])
 
   const signIn = useCallback(async (credentials) => {
+    const attempt = ++authAttempt.current
     try {
       const { user: loggedInUser, token } = await authApi.login(credentials)
+      if (attempt !== authAttempt.current) return
       if (!setToken(token)) {
         throw new Error('Could not save your session. Please allow browser storage and try again.')
       }
@@ -74,8 +92,10 @@ const restoreSession = useCallback(async () => {
   }, [])
 
   const signUp = useCallback(async (details) => {
+    const attempt = ++authAttempt.current
     try {
       const { user: newUser, token } = await authApi.register(details)
+      if (attempt !== authAttempt.current) return
       if (!setToken(token)) {
         throw new Error('Could not save your session. Please allow browser storage and try again.')
       }
@@ -88,6 +108,7 @@ const restoreSession = useCallback(async () => {
   }, [])
 
   const signOut = useCallback(async () => {
+    authAttempt.current += 1
     const logoutRequest = authApi.logout()
     clearToken()
     setUser(null)
