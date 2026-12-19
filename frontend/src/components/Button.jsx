@@ -5,9 +5,10 @@ const variants = {
   primary: 'bg-[#2f5139] text-white hover:bg-[#24422d]',
   secondary:
     'border border-[#ccd1cc] bg-white text-[#334136] hover:bg-[#f1f3f1]',
+  danger: 'bg-[#a12727] text-white hover:bg-[#8a1f1f]',
 }
 
-// variant: "primary" ya "secondary". Baqi props (type, onClick, disabled) seedha button ko jati hain
+// variant: "primary", "secondary" ya "danger". Baqi props (type, onClick, disabled) seedha button ko jati hain
 export default function Button({ variant = 'primary', className = '', ...props }) {
   return <button className={`${base} ${variants[variant]} ${className}`} {...props} />
 }
