@@ -15,16 +15,19 @@ export default function NotesSection() {
   const [noteToDelete, setNoteToDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [editorSaving, setEditorSaving] = useState(false)
   const editingNote = editing && editing !== 'new' ? notes.find((note) => note.id === editing) : null
 
   useEffect(() => {
-    if (!editing) return undefined
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') setEditing(null)
+    const handleStorage = (event) => {
+      if (event.key !== 'token') return
+      setEditing(null)
+      setEditorSaving(false)
+      setNoteToDelete(null)
     }
-    window.addEventListener('keydown', handleEscape)
-    return () => window.removeEventListener('keydown', handleEscape)
-  }, [editing])
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
 
   const closeDialog = () => {
     setNoteToDelete(null)
@@ -143,17 +146,22 @@ export default function NotesSection() {
       {(editing === 'new' || editingNote) && (
         <AccessibleModal
           labelledBy="note-editor-title"
-          onClose={() => setEditing(null)}
+          busy={editorSaving}
+          onClose={() => {
+            if (!editorSaving) setEditing(null)
+          }}
           backdropClassName="bg-[#26332c]/45 backdrop-blur-sm"
           panelClassName="w-full max-w-2xl rounded-2xl border border-[#d6d8ca] bg-[#fffdf4] p-2 shadow-[0_24px_70px_rgba(38,51,44,0.28)]"
         >
           <span id="note-editor-title" className="sr-only">{editing === 'new' ? 'New note' : 'Edit note'}</span>
             <NoteForm
               note={editingNote || undefined}
+              onSavingChange={setEditorSaving}
               onSubmit={async (data) => {
-                if (editing === 'new') await addNote(data)
+                const submittingEditing = editing
+                if (submittingEditing === 'new') await addNote(data)
                 else await editNote(editingNote.id, data)
-                setEditing(null)
+                setEditing((current) => current === submittingEditing ? null : current)
               }}
               onCancel={() => setEditing(null)}
             />

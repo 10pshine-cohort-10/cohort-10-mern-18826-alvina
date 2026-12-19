@@ -23,6 +23,23 @@ export function useNotes() {
     return () => window.clearTimeout(timeout)
   }, [searchQuery])
 
+  useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key !== 'token') return
+      sessionToken.current = event.newValue
+      pageGeneration.current += 1
+      setNotes([])
+      setHasMore(false)
+      setLoadingMore(false)
+      setMoreError('')
+      setStatus(event.newValue ? 'loading' : 'ready')
+      setError('')
+      setReloadRevision((value) => value + 1)
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
   const loadFirstPage = useCallback(async (isCancelled = () => false) => {
     if (getToken() !== sessionToken.current) {
       setStatus('loading')
@@ -30,7 +47,7 @@ export function useNotes() {
     }
     try {
       const page = await notesApi.getNotes({ limit: PAGE_SIZE, offset: 0, search: debouncedSearch, sessionToken: sessionToken.current })
-      if (isCancelled()) return
+      if (isCancelled() || getToken() !== sessionToken.current) return
       setNotes(page)
       setHasMore(page.length === PAGE_SIZE)
       setError('')

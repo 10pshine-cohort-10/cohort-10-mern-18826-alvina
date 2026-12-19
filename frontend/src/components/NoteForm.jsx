@@ -6,7 +6,7 @@ import TextField from './TextField'
 import { validateNote } from '../utils/noteValidators'
 
 // Naya note banane aur purana edit karne ka ek hi form. note na ho to "naya note"
-export default function NoteForm({ note, onSubmit, onCancel }) {
+export default function NoteForm({ note, onSubmit, onCancel, onSavingChange }) {
   const [title, setTitle] = useState(note?.title ?? '')
   const [content, setContent] = useState(note?.content ?? '')
   const [errors, setErrors] = useState([])
@@ -24,12 +24,16 @@ export default function NoteForm({ note, onSubmit, onCancel }) {
 
     setErrors([])
     setSaving(true)
+    onSavingChange?.(true)
     try {
       await onSubmit({ title: title.trim(), content })
       // Kamyab: parent form band kar deta hai
+      setSaving(false)
+      onSavingChange?.(false)
     } catch (err) {
       setErrors(err.errors?.length ? err.errors : [err.message])
       setSaving(false)
+      onSavingChange?.(false)
     }
   }
 
@@ -51,10 +55,11 @@ export default function NoteForm({ note, onSubmit, onCancel }) {
         label="Title"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
+        disabled={saving}
       />
 
       <p className="mb-1.5 mt-4 text-sm font-medium text-[#3f463f]">Content</p>
-      <RichTextEditor value={content} onChange={setContent} />
+      <RichTextEditor value={content} onChange={setContent} disabled={saving} />
 
       <div className="mt-4 flex gap-2">
         <Button type="submit" disabled={saving}>

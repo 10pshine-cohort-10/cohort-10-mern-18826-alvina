@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import './noteContent.css'
@@ -44,7 +44,7 @@ const getActiveState = (editor) => ({
 const SAFE_LINK = /^(https?:\/\/|mailto:)/i
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i
 
-export default function RichTextEditor({ value, onChange }) {
+export default function RichTextEditor({ value, onChange, disabled = false }) {
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
   const [linkError, setLinkError] = useState('')
@@ -74,6 +74,10 @@ export default function RichTextEditor({ value, onChange }) {
     editor,
     selector: ({ editor: current }) => (current ? getActiveState(current) : null),
   })
+
+  useEffect(() => {
+    if (editor) editor.setEditable(!disabled)
+  }, [editor, disabled])
 
   if (!editor || !active) return null
 
@@ -117,6 +121,7 @@ export default function RichTextEditor({ value, onChange }) {
             aria-label={tool.label}
             aria-pressed={active[tool.id]}
             title={tool.label}
+            disabled={disabled}
             // mouse-down par editor ki selection na jaye
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => tool.run(editor.chain().focus()).run()}
@@ -130,6 +135,7 @@ export default function RichTextEditor({ value, onChange }) {
           aria-label="Link"
           aria-pressed={active.link}
           title="Link"
+          disabled={disabled}
           onMouseDown={(event) => event.preventDefault()}
           onClick={openLinkForm}
           className={`${buttonBase} font-medium ${active.link ? buttonOn : buttonOff}`}
@@ -147,6 +153,7 @@ export default function RichTextEditor({ value, onChange }) {
             <input
               id="link-url"
               type="text"
+              disabled={disabled}
               value={linkUrl}
               onChange={(event) => setLinkUrl(event.target.value)}
               onKeyDown={(event) => {
@@ -159,15 +166,15 @@ export default function RichTextEditor({ value, onChange }) {
               className="w-full rounded-md border border-[#cbd0cb] bg-white px-2 py-1.5 text-sm focus:border-[#355941] focus:outline-none focus:ring-1 focus:ring-[#355941]"
             />
           </div>
-          <button type="button" onClick={applyLink} className={`${buttonBase} ${buttonOn}`}>
+          <button type="button" onClick={applyLink} disabled={disabled} className={`${buttonBase} ${buttonOn}`}>
             Apply
           </button>
           {active.link && (
-            <button type="button" onClick={removeLink} className={`${buttonBase} ${buttonOff}`}>
+            <button type="button" onClick={removeLink} disabled={disabled} className={`${buttonBase} ${buttonOff}`}>
               Remove link
             </button>
           )}
-          <button type="button" onClick={() => setLinkOpen(false)} className={`${buttonBase} ${buttonOff}`}>
+          <button type="button" onClick={() => setLinkOpen(false)} disabled={disabled} className={`${buttonBase} ${buttonOff}`}>
             Close
           </button>
           {linkError && (
