@@ -180,5 +180,13 @@ describe('note.service', () => {
 
       expect(notes).to.deep.equal([])
     })
+
+    it('passes the search term to the repository', async () => {
+      const findAll = sinon.stub(noteRepository, 'findAllByUser').resolves([])
+
+      await noteService.getNotes(1, { limit: 10, offset: 0, search: 'meeting' })
+
+      expect(findAll.firstCall.args).to.deep.equal([1, { limit: 10, offset: 0, search: 'meeting' }])
+    })
   })
 })
