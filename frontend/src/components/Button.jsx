@@ -1,3 +1,5 @@
+import { forwardRef } from 'react'
+
 const base =
   'rounded-md px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#355941] disabled:cursor-not-allowed disabled:opacity-60'
 
@@ -9,6 +11,8 @@ const variants = {
 }
 
 // variant: "primary", "secondary" ya "danger". Baqi props (type, onClick, disabled) seedha button ko jati hain
-export default function Button({ variant = 'primary', className = '', ...props }) {
-  return <button className={`${base} ${variants[variant]} ${className}`} {...props} />
-}
+const Button = forwardRef(function Button({ variant = 'primary', className = '', ...props }, ref) {
+  return <button ref={ref} className={`${base} ${variants[variant]} ${className}`} {...props} />
+})
+
+export default Button

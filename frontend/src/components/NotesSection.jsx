@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from './Button'
 import ConfirmDialog from './ConfirmDialog'
 import FormError from './FormError'
@@ -16,6 +16,7 @@ export default function NotesSection() {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const [editorSaving, setEditorSaving] = useState(false)
+  const editorTitleRef = useRef(null)
   const editingNote = editing && editing !== 'new' ? notes.find((note) => note.id === editing) : null
 
   useEffect(() => {
@@ -146,6 +147,7 @@ export default function NotesSection() {
       {(editing === 'new' || editingNote) && (
         <AccessibleModal
           labelledBy="note-editor-title"
+          initialFocusRef={editorTitleRef}
           busy={editorSaving}
           onClose={() => {
             if (!editorSaving) setEditing(null)
@@ -156,6 +158,7 @@ export default function NotesSection() {
           <span id="note-editor-title" className="sr-only">{editing === 'new' ? 'New note' : 'Edit note'}</span>
             <NoteForm
               note={editingNote || undefined}
+              titleRef={editorTitleRef}
               onSavingChange={setEditorSaving}
               onSubmit={async (data) => {
                 const submittingEditing = editing

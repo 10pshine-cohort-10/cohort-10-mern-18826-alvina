@@ -23,25 +23,26 @@ export default function AuthProvider({ children }) {
 
 const restoreSession = useCallback(async () => {
   setSessionError(null)
+  const restoreAttempt = authAttempt.current
 
   try {
     // Token beech mein badal jaye to naye token se dobara koshish karo
     for (;;) {
       const attemptToken = getToken()
       // Token hat chuka hai (logout), to restore karne ko kuch nahi
-      if (!attemptToken) return
+      if (!attemptToken || restoreAttempt !== authAttempt.current) return
 
       setLoading(true)
 
       try {
-        const profile = await authApi.getProfile()
-        if (getToken() !== attemptToken) continue
+        const profile = await authApi.getProfile(attemptToken)
+        if (restoreAttempt !== authAttempt.current || getToken() !== attemptToken) continue
 
         setUser(profile)
         return
       } catch (error) {
         // Purane token ka error naye session par asar na kare
-        if (getToken() !== attemptToken) continue
+        if (restoreAttempt !== authAttempt.current || getToken() !== attemptToken) continue
 
         if (error?.status === 401 || error?.status === 403) {
           clearToken()
@@ -53,7 +54,7 @@ const restoreSession = useCallback(async () => {
       }
     }
   } finally {
-    setLoading(false)
+    if (restoreAttempt === authAttempt.current) setLoading(false)
   }
 }, [])
 

@@ -29,9 +29,9 @@ export const logout = async () => {
   }
 }
 
-export const getProfile = async () => {
+export const getProfile = async (sessionToken) => {
   try {
-    const res = await request('/auth/me', { auth: true })
+    const res = await request('/auth/me', { auth: true, sessionToken })
     return res.user
   } catch (error) {
     console.error('Profile request failed:', error)

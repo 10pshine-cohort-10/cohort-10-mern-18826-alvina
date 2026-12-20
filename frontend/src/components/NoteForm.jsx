@@ -6,7 +6,7 @@ import TextField from './TextField'
 import { validateNote } from '../utils/noteValidators'
 
 // Naya note banane aur purana edit karne ka ek hi form. note na ho to "naya note"
-export default function NoteForm({ note, onSubmit, onCancel, onSavingChange }) {
+export default function NoteForm({ note, onSubmit, onCancel, onSavingChange, titleRef }) {
   const [title, setTitle] = useState(note?.title ?? '')
   const [content, setContent] = useState(note?.content ?? '')
   const [errors, setErrors] = useState([])
@@ -49,6 +49,7 @@ export default function NoteForm({ note, onSubmit, onCancel, onSavingChange }) {
       <FormError errors={errors} />
 
       <TextField
+        ref={titleRef}
         id={isEdit ? `note-title-${note.id}` : 'note-title'}
         name="title"
         type="text"

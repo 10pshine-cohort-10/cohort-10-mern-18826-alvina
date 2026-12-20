@@ -21,6 +21,7 @@ export const getToken = () => {
 export const setToken = (token) => {
   try {
     localStorage.setItem(TOKEN_KEY, token)
+    notifyTokenChanged(token)
     return true
   } catch {
     return false
@@ -30,8 +31,17 @@ export const setToken = (token) => {
 export const clearToken = () => {
   try {
     localStorage.removeItem(TOKEN_KEY)
+    notifyTokenChanged(null)
   } catch {
     // Storage may be unavailable; the in-memory session is already cleared.
+  }
+}
+
+export const TOKEN_CHANGED_EVENT = 'app:token-changed'
+
+const notifyTokenChanged = (token) => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(TOKEN_CHANGED_EVENT, { detail: { token } }))
   }
 }
 
@@ -45,7 +55,7 @@ export const request = async (path, { method = 'GET', body, auth = false, sessio
     const headers = { 'Content-Type': 'application/json' }
     let requestToken = null
     if (auth) {
-      requestToken = sessionToken || getToken()
+      requestToken = sessionToken !== undefined ? sessionToken : getToken()
       if (requestToken) headers.Authorization = `Bearer ${requestToken}`
     }
 

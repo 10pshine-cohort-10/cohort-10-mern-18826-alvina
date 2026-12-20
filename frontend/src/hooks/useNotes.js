@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as notesApi from '../api/notesApi'
-import { getToken } from '../api/client'
+import { getToken, TOKEN_CHANGED_EVENT } from '../api/client'
 
 const PAGE_SIZE = 20
 
@@ -24,6 +24,19 @@ export function useNotes() {
   }, [searchQuery])
 
   useEffect(() => {
+    const handleTokenChange = (event) => {
+      const nextToken = event.detail?.token ?? null
+      sessionToken.current = nextToken
+      pageGeneration.current += 1
+      setNotes([])
+      setHasMore(false)
+      setLoadingMore(false)
+      setMoreError('')
+      setStatus(nextToken ? 'loading' : 'ready')
+      setError('')
+      setReloadRevision((value) => value + 1)
+    }
+
     const handleStorage = (event) => {
       if (event.key !== 'token') return
       sessionToken.current = event.newValue
@@ -36,8 +49,12 @@ export function useNotes() {
       setError('')
       setReloadRevision((value) => value + 1)
     }
+    window.addEventListener(TOKEN_CHANGED_EVENT, handleTokenChange)
     window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
+    return () => {
+      window.removeEventListener(TOKEN_CHANGED_EVENT, handleTokenChange)
+      window.removeEventListener('storage', handleStorage)
+    }
   }, [])
 
   const loadFirstPage = useCallback(async (isCancelled = () => false) => {
@@ -57,7 +74,7 @@ export function useNotes() {
       setError(err.message)
       setStatus('error')
     }
-  }, [debouncedSearch, reloadRevision])
+  }, [debouncedSearch])
 
   useEffect(() => {
     let cancelled = false
@@ -65,7 +82,7 @@ export function useNotes() {
     return () => {
       cancelled = true
     }
-  }, [loadFirstPage])
+  }, [loadFirstPage, reloadRevision])
 
   const retry = useCallback(() => {
     setStatus('loading')
@@ -75,11 +92,13 @@ export function useNotes() {
 
   const loadMore = useCallback(async () => {
     const generation = pageGeneration.current
+    const expectedToken = sessionToken.current
+    if (getToken() !== expectedToken) return
     setLoadingMore(true)
     setMoreError('')
     try {
-      const page = await notesApi.getNotes({ limit: PAGE_SIZE, offset: notes.length, search: debouncedSearch, sessionToken: sessionToken.current })
-      if (generation !== pageGeneration.current) return
+      const page = await notesApi.getNotes({ limit: PAGE_SIZE, offset: notes.length, search: debouncedSearch, sessionToken: expectedToken })
+      if (generation !== pageGeneration.current || getToken() !== expectedToken) return
       setNotes((previous) => {
         const known = new Set(previous.map((note) => note.id))
         return [...previous, ...page.filter((note) => !known.has(note.id))]
@@ -93,8 +112,10 @@ export function useNotes() {
   }, [notes.length, debouncedSearch])
 
   const addNote = useCallback(async (data) => {
-    if (getToken() !== sessionToken.current) throw new Error('Your session changed. Please retry.')
-    const note = await notesApi.createNote({ ...data, sessionToken: sessionToken.current })
+    const expectedToken = sessionToken.current
+    if (getToken() !== expectedToken) throw new Error('Your session changed. Please retry.')
+    const note = await notesApi.createNote({ ...data, sessionToken: expectedToken })
+    if (getToken() !== expectedToken) throw new Error('Your session changed. Please retry.')
     pageGeneration.current += 1
     setLoadingMore(false)
     setReloadRevision((value) => value + 1)
@@ -104,8 +125,10 @@ export function useNotes() {
 
   // Edit ke baad note sab se upar aata hai (backend updated_at se sort karta hai)
   const editNote = useCallback(async (id, data) => {
-    if (getToken() !== sessionToken.current) throw new Error('Your session changed. Please retry.')
-    const note = await notesApi.updateNote(id, { ...data, sessionToken: sessionToken.current })
+    const expectedToken = sessionToken.current
+    if (getToken() !== expectedToken) throw new Error('Your session changed. Please retry.')
+    const note = await notesApi.updateNote(id, { ...data, sessionToken: expectedToken })
+    if (getToken() !== expectedToken) throw new Error('Your session changed. Please retry.')
     pageGeneration.current += 1
     setLoadingMore(false)
     setReloadRevision((value) => value + 1)
@@ -114,9 +137,11 @@ export function useNotes() {
   }, [])
 
   const removeNote = useCallback(async (id) => {
+    const expectedToken = sessionToken.current
     try {
-      if (getToken() !== sessionToken.current) throw new Error('Your session changed. Please retry.')
-      await notesApi.deleteNote(id, { sessionToken: sessionToken.current })
+      if (getToken() !== expectedToken) throw new Error('Your session changed. Please retry.')
+      await notesApi.deleteNote(id, { sessionToken: expectedToken })
+      if (getToken() !== expectedToken) throw new Error('Your session changed. Please retry.')
     } catch (err) {
       // 404 = note pehle hi delete ho chuka (dusre tab mein), list se hata dena theek hai
       if (err.status !== 404) throw err
