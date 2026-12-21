@@ -14,9 +14,11 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => {
     setUnAuthorizeHandler(() => {
+      restoreAttempt.current += 1
       clearToken()
       authAttempt.current += 1
       setUser(null)
+      setSessionError(null)
       setLoading(false)
     })
     return () => setUnAuthorizeHandler(null)
@@ -60,9 +62,11 @@ export default function AuthProvider({ children }) {
 
           if (error?.status === 401 || error?.status === 403) {
             clearToken()
-            setUser(null)
-            setSessionError(null)
-            setLoading(false)
+            if (attempt === restoreAttempt.current && authAtStart === authAttempt.current) {
+              setUser(null)
+              setSessionError(null)
+              setLoading(false)
+            }
           } else if (attempt === restoreAttempt.current && authAtStart === authAttempt.current) {
             setSessionError('We could not restore your session. Please try again.')
             setLoading(false)
@@ -80,6 +84,7 @@ export default function AuthProvider({ children }) {
   useEffect(() => {
     const handleStorage = (event) => {
       if (event.key !== 'token') return
+      restoreAttempt.current += 1
       authAttempt.current += 1
       setUser(null)
       setSessionError(null)
@@ -88,6 +93,7 @@ export default function AuthProvider({ children }) {
     }
 
     const handleTokenChange = (event) => {
+      restoreAttempt.current += 1
       authAttempt.current += 1
       const nextToken = event.detail?.token ?? null
       setUser(null)
@@ -110,6 +116,7 @@ export default function AuthProvider({ children }) {
   }, [restoreSession])
 
   const signIn = useCallback(async (credentials) => {
+    restoreAttempt.current += 1
     const attempt = ++authAttempt.current
     try {
       const { user: loggedInUser, token } = await authApi.login(credentials)
@@ -126,6 +133,7 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const signUp = useCallback(async (details) => {
+    restoreAttempt.current += 1
     const attempt = ++authAttempt.current
     try {
       const { user: newUser, token } = await authApi.register(details)
@@ -142,6 +150,7 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const signOut = useCallback(async () => {
+    restoreAttempt.current += 1
     authAttempt.current += 1
     const logoutRequest = authApi.logout()
     clearToken()
