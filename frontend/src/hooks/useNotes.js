@@ -20,13 +20,21 @@ export function useNotes() {
   const sessionToken = useRef(getToken())
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300)
+    const nextSearch = searchQuery.trim()
+    if (nextSearch === debouncedSearch) return undefined
+    const timeout = window.setTimeout(() => {
+      // Purani search ka "Load more" ab bekaar hai
+      pageGeneration.current += 1
+      setLoadingMore(false)
+      setMoreError('')
+      setHasMore(false)
+      setDebouncedSearch(nextSearch)
+    }, 300)
     return () => window.clearTimeout(timeout)
-  }, [searchQuery])
+  }, [searchQuery, debouncedSearch])
 
   useEffect(() => {
-    const handleTokenChange = (event) => {
-      const nextToken = event.detail?.token ?? null
+    const resetForToken = (nextToken) => {
       sessionToken.current = nextToken
       pageGeneration.current += 1
       firstPageGeneration.current += 1
@@ -39,19 +47,13 @@ export function useNotes() {
       setReloadRevision((value) => value + 1)
     }
 
+    const handleTokenChange = (event) => resetForToken(event.detail?.token ?? null)
+
     const handleStorage = (event) => {
       if (event.key !== 'token' && event.key !== null) return
-      sessionToken.current = event.newValue
-      pageGeneration.current += 1
-      firstPageGeneration.current += 1
-      setNotes([])
-      setHasMore(false)
-      setLoadingMore(false)
-      setMoreError('')
-      setStatus(event.newValue ? 'loading' : 'ready')
-      setError('')
-      setReloadRevision((value) => value + 1)
+      resetForToken(getToken())
     }
+
     window.addEventListener(TOKEN_CHANGED_EVENT, handleTokenChange)
     window.addEventListener('storage', handleStorage)
     return () => {

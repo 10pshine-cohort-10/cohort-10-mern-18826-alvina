@@ -6,6 +6,7 @@ import TextField from "../components/TextField";
 import { useAuth } from "../hooks/useAuth";
 import { validateRegister } from "../utils/validators";
 import { ApiError } from "../api/client";
+
 export default function Register() {
   const { signUp } = useAuth();
   const [form, setForm] = useState({
@@ -24,7 +25,6 @@ export default function Register() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     const problems = validateRegister(form);
     if (problems.length > 0) {
       setErrors(problems);
@@ -40,7 +40,12 @@ export default function Register() {
         password: form.password,
       });
     } catch (err) {
-      setErrors(err instanceof ApiError && err.errors?.length ? err.errors : [err.message]);
+      setErrors(
+        err instanceof ApiError && err.errors?.length
+          ? err.errors
+          : [err.message],
+      );
+    } finally {
       setSubmitting(false);
     }
   };

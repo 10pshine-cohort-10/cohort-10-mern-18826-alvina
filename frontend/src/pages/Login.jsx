@@ -20,7 +20,6 @@ export default function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     const problems = validateLogin(form);
     if (problems.length > 0) {
       setErrors(problems);
@@ -33,7 +32,12 @@ export default function Login() {
       await signIn({ email: form.email.trim(), password: form.password });
       // Login ke baad GuestRoute khud dashboard par bhej deta hai
     } catch (err) {
-      setErrors(err instanceof ApiError && err.errors?.length ? err.errors : [err.message]);
+      setErrors(
+        err instanceof ApiError && err.errors?.length
+          ? err.errors
+          : [err.message],
+      );
+    } finally {
       setSubmitting(false);
     }
   };

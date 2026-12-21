@@ -20,7 +20,6 @@ export default function AccessibleModal({
     const panel = panelRef.current
     const target = initialFocusRef?.current || panel?.querySelector(FOCUSABLE)
     target?.focus()
-
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
@@ -47,7 +46,6 @@ export default function AccessibleModal({
       const items = panel
         ? [...panel.querySelectorAll(FOCUSABLE)].filter((item) => item.offsetParent !== null)
         : []
-
       if (items.length === 0) {
         event.preventDefault()
         panel?.focus()
@@ -93,7 +91,7 @@ export default function AccessibleModal({
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         tabIndex={-1}
-        className={panelClassName}
+        className={`max-h-[calc(100dvh-2rem)] overflow-y-auto ${panelClassName}`}
       >
         {children}
       </div>
