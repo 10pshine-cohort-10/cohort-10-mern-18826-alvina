@@ -26,7 +26,7 @@ const remove= async(id, userId)=>{
 
 const findAllByUser= async(userId,{limit,offset,search})=>{
   if (search) {
-    const pattern=`%${search}%`
+    const pattern=`%${search.replace(/[\\%_]/g, '\\$&')}%`
     const {rows}= await pool.query(
       `SELECT id,title,content,created_at,updated_at FROM notes WHERE user_id=$1 AND (title ILIKE $2 OR ${PLAIN_CONTENT} ILIKE $2) ORDER BY updated_at DESC, id DESC LIMIT $3 OFFSET $4`,
       [userId,pattern,limit,offset]

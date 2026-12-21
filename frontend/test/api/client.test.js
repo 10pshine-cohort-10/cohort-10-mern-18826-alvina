@@ -96,20 +96,23 @@ describe('request', () => {
   it('turns an error reply into an ApiError with the message, status and error list', async () => {
     global.fetch = jest.fn(() => json(400, { message: 'Validation failed', errors: ['Title is required'] }))
 
-    const error = await request('/notes', { method: 'POST', body: {} }).catch((e) => e)
-
-    expect(error).toBeInstanceOf(ApiError)
-    expect(error.message).toBe('Validation failed')
-    expect(error.status).toBe(400)
-    expect(error.errors).toEqual(['Title is required'])
+    await expect(request('/notes', { method: 'POST', body: {} })).rejects.toMatchObject({
+      name: 'ApiError',
+      message: 'Validation failed',
+      status: 400,
+      errors: ['Title is required'],
+    })
   })
 
   it('uses an empty list when the backend sends no errors', async () => {
     global.fetch = jest.fn(() => json(401, { message: 'Invalid email or password' }))
 
-    const error = await request('/auth/login', { method: 'POST', body: {} }).catch((e) => e)
-
-    expect(error.errors).toEqual([])
+    await expect(request('/auth/login', { method: 'POST', body: {} })).rejects.toMatchObject({
+      name: 'ApiError',
+      message: 'Invalid email or password',
+      status: 401,
+      errors: [],
+    })
   })
 
   it('uses a general message when the error reply is not JSON', async () => {
@@ -117,20 +120,21 @@ describe('request', () => {
       Promise.resolve({ ok: false, status: 502, json: () => Promise.reject(new Error('not json')) })
     )
 
-    const error = await request('/anything').catch((e) => e)
-
-    expect(error.message).toBe('Something went wrong')
-    expect(error.status).toBe(502)
+    await expect(request('/anything')).rejects.toMatchObject({
+      name: 'ApiError',
+      message: 'Something went wrong',
+      status: 502,
+    })
   })
 
   it('turns a network failure into a friendly ApiError with status 0', async () => {
     global.fetch = jest.fn(() => Promise.reject(new TypeError('Failed to fetch')))
 
-    const error = await request('/auth/me').catch((e) => e)
-
-    expect(error).toBeInstanceOf(ApiError)
-    expect(error.status).toBe(0)
-    expect(error.message).toMatch(/Unable to contact the server/)
+    await expect(request('/auth/me')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 0,
+      message: expect.stringMatching(/Unable to contact the server/),
+    })
   })
 
   describe('401 handling', () => {
@@ -197,9 +201,11 @@ describe('request', () => {
       setToken('current')
       global.fetch = jest.fn(() => json(401, { message: 'expired' }))
 
-      const error = await request('/auth/me', { auth: true }).catch((e) => e)
-
-      expect(error.status).toBe(401)
+      await expect(request('/auth/me', { auth: true })).rejects.toMatchObject({
+        name: 'ApiError',
+        message: 'expired',
+        status: 401,
+      })
     })
   })
 })

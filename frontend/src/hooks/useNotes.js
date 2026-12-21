@@ -23,6 +23,7 @@ export function useNotes() {
     const nextSearch = searchQuery.trim()
     if (nextSearch === debouncedSearch) return undefined
     const timeout = window.setTimeout(() => {
+      setStatus('loading')
       // Purani search ka "Load more" ab bekaar hai
       pageGeneration.current += 1
       setLoadingMore(false)
