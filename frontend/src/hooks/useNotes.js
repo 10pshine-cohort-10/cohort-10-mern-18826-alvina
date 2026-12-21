@@ -40,7 +40,7 @@ export function useNotes() {
     }
 
     const handleStorage = (event) => {
-      if (event.key !== 'token') return
+      if (event.key !== 'token' && event.key !== null) return
       sessionToken.current = event.newValue
       pageGeneration.current += 1
       firstPageGeneration.current += 1

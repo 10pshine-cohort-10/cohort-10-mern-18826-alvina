@@ -18,15 +18,17 @@ export const getToken = () => {
   }
 }
 
-export const setToken = (token) => {
+export const setToken = (token, source) => {
   try {
     localStorage.setItem(TOKEN_KEY, token)
-    notifyTokenChanged(token)
+    notifyTokenChanged(token, source)
     return true
   } catch {
     return false
   }
 }
+
+
 
 export const clearToken = () => {
   try {
@@ -39,9 +41,9 @@ export const clearToken = () => {
 
 export const TOKEN_CHANGED_EVENT = 'app:token-changed'
 
-const notifyTokenChanged = (token) => {
+const notifyTokenChanged = (token, source) => {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(TOKEN_CHANGED_EVENT, { detail: { token } }))
+    window.dispatchEvent(new CustomEvent(TOKEN_CHANGED_EVENT, { detail: { token, source } }))
   }
 }
 
