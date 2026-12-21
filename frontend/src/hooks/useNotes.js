@@ -93,7 +93,7 @@ export function useNotes() {
 
   useEffect(() => {
     let cancelled = false
-    loadFirstPage(() => cancelled)
+    void loadFirstPage(() => cancelled)
     return () => {
       cancelled = true
     }
@@ -102,7 +102,7 @@ export function useNotes() {
   const retry = useCallback(() => {
     setStatus('loading')
     setError('')
-    loadFirstPage()
+    void loadFirstPage()
   }, [loadFirstPage])
 
   const loadMore = useCallback(async () => {

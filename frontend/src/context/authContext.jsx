@@ -111,7 +111,7 @@ export default function AuthProvider({ children }) {
       // event.newValue purana ho sakta hai, isliye abhi wala token parho
       const token = getToken();
       setLoading(Boolean(token));
-      if (token) restoreSession();
+      if (token) void restoreSession();
     };
 
     const handleTokenChange = (event) => {
@@ -122,7 +122,7 @@ export default function AuthProvider({ children }) {
       setUser(null);
       setSessionError(null);
       setLoading(Boolean(nextToken));
-      if (nextToken) restoreSession();
+      if (nextToken) void restoreSession();
     };
 
     window.addEventListener("storage", handleStorage);

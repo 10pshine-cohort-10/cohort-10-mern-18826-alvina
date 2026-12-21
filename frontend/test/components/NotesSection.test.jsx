@@ -55,6 +55,8 @@ describe("NotesSection", () => {
 
     it("shows an empty state when there are no notes", async () => {
       await open(undefined, EMPTY);
+
+      expect(screen.getByText(EMPTY)).toBeInTheDocument();
     });
 
     it('shows an error with "Try again" when loading fails, and recovers', async () => {
