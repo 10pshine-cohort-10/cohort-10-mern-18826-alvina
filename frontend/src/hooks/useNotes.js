@@ -16,6 +16,7 @@ export function useNotes() {
   const [moreError, setMoreError] = useState('')
   const [reloadRevision, setReloadRevision] = useState(0)
   const pageGeneration = useRef(0)
+  const firstPageGeneration = useRef(0)
   const sessionToken = useRef(getToken())
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export function useNotes() {
       const nextToken = event.detail?.token ?? null
       sessionToken.current = nextToken
       pageGeneration.current += 1
+      firstPageGeneration.current += 1
       setNotes([])
       setHasMore(false)
       setLoadingMore(false)
@@ -41,6 +43,7 @@ export function useNotes() {
       if (event.key !== 'token') return
       sessionToken.current = event.newValue
       pageGeneration.current += 1
+      firstPageGeneration.current += 1
       setNotes([])
       setHasMore(false)
       setLoadingMore(false)
@@ -58,19 +61,29 @@ export function useNotes() {
   }, [])
 
   const loadFirstPage = useCallback(async (isCancelled = () => false) => {
-    if (getToken() !== sessionToken.current) {
+    const generation = ++firstPageGeneration.current
+    const expectedToken = sessionToken.current
+    if (getToken() !== expectedToken) {
       setStatus('loading')
       return
     }
     try {
-      const page = await notesApi.getNotes({ limit: PAGE_SIZE, offset: 0, search: debouncedSearch, sessionToken: sessionToken.current })
-      if (isCancelled() || getToken() !== sessionToken.current) return
+      const page = await notesApi.getNotes({ limit: PAGE_SIZE, offset: 0, search: debouncedSearch, sessionToken: expectedToken })
+      if (
+        isCancelled() ||
+        generation !== firstPageGeneration.current ||
+        getToken() !== expectedToken
+      ) return
       setNotes(page)
       setHasMore(page.length === PAGE_SIZE)
       setError('')
       setStatus('ready')
     } catch (err) {
-      if (isCancelled()) return
+      if (
+        isCancelled() ||
+        generation !== firstPageGeneration.current ||
+        getToken() !== expectedToken
+      ) return
       setError(err.message)
       setStatus('error')
     }
@@ -91,7 +104,7 @@ export function useNotes() {
   }, [loadFirstPage])
 
   const loadMore = useCallback(async () => {
-    const generation = pageGeneration.current
+    const generation = ++pageGeneration.current
     const expectedToken = sessionToken.current
     if (getToken() !== expectedToken) return
     setLoadingMore(true)
@@ -104,10 +117,14 @@ export function useNotes() {
         return [...previous, ...page.filter((note) => !known.has(note.id))]
       })
       setHasMore(page.length === PAGE_SIZE)
+      setMoreError('')
     } catch (err) {
+      if (generation !== pageGeneration.current || getToken() !== expectedToken) return
       setMoreError(err.message)
     } finally {
-      setLoadingMore(false)
+      if (generation === pageGeneration.current && getToken() === expectedToken) {
+        setLoadingMore(false)
+      }
     }
   }, [notes.length, debouncedSearch])
 

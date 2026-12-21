@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import * as authApi from '../api/authApi'
-import { getToken, setUnAuthorizeHandler, setToken, clearToken } from '../api/client'
+import { getToken, setUnAuthorizeHandler, setToken, clearToken, TOKEN_CHANGED_EVENT } from '../api/client'
 import { AuthContext } from './authContext.js'
 
 export default function AuthProvider({ children }) {
@@ -10,6 +10,7 @@ export default function AuthProvider({ children }) {
     return Boolean(getToken())
   })
   const authAttempt = useRef(0)
+  const restoreAttempt = useRef(0)
 
   useEffect(() => {
     setUnAuthorizeHandler(() => {
@@ -21,42 +22,60 @@ export default function AuthProvider({ children }) {
     return () => setUnAuthorizeHandler(null)
   }, [])
 
-const restoreSession = useCallback(async () => {
-  setSessionError(null)
-  const restoreAttempt = authAttempt.current
+  const restoreSession = useCallback(async () => {
+    const attempt = ++restoreAttempt.current
+    setSessionError(null)
+    const authAtStart = authAttempt.current
+    setLoading(Boolean(getToken()))
 
-  try {
-    // Token beech mein badal jaye to naye token se dobara koshish karo
-    for (;;) {
-      const attemptToken = getToken()
-      // Token hat chuka hai (logout), to restore karne ko kuch nahi
-      if (!attemptToken || restoreAttempt !== authAttempt.current) return
+    try {
+      for (;;) {
+        const attemptToken = getToken()
+        if (
+          !attemptToken ||
+          attempt !== restoreAttempt.current ||
+          authAtStart !== authAttempt.current
+        ) return
 
-      setLoading(true)
+        setLoading(true)
 
-      try {
-        const profile = await authApi.getProfile(attemptToken)
-        if (restoreAttempt !== authAttempt.current || getToken() !== attemptToken) continue
+        try {
+          const profile = await authApi.getProfile(attemptToken)
+          if (
+            attempt !== restoreAttempt.current ||
+            authAtStart !== authAttempt.current ||
+            getToken() !== attemptToken
+          ) continue
 
-        setUser(profile)
-        return
-      } catch (error) {
-        // Purane token ka error naye session par asar na kare
-        if (restoreAttempt !== authAttempt.current || getToken() !== attemptToken) continue
+          setUser(profile)
+          setSessionError(null)
+          setLoading(false)
+          return
+        } catch (error) {
+          if (
+            attempt !== restoreAttempt.current ||
+            authAtStart !== authAttempt.current ||
+            getToken() !== attemptToken
+          ) continue
 
-        if (error?.status === 401 || error?.status === 403) {
-          clearToken()
-          setUser(null)
-        } else {
-          setSessionError('We could not restore your session. Please try again.')
+          if (error?.status === 401 || error?.status === 403) {
+            clearToken()
+            setUser(null)
+            setSessionError(null)
+            setLoading(false)
+          } else if (attempt === restoreAttempt.current && authAtStart === authAttempt.current) {
+            setSessionError('We could not restore your session. Please try again.')
+            setLoading(false)
+          }
+          return
         }
-        return
+      }
+    } finally {
+      if (attempt === restoreAttempt.current && authAtStart === authAttempt.current) {
+        setLoading(false)
       }
     }
-  } finally {
-    if (restoreAttempt === authAttempt.current) setLoading(false)
-  }
-}, [])
+  }, [])
 
   useEffect(() => {
     const handleStorage = (event) => {
@@ -67,8 +86,22 @@ const restoreSession = useCallback(async () => {
       setLoading(Boolean(event.newValue))
       if (event.newValue) restoreSession()
     }
+
+    const handleTokenChange = (event) => {
+      authAttempt.current += 1
+      const nextToken = event.detail?.token ?? null
+      setUser(null)
+      setSessionError(null)
+      setLoading(Boolean(nextToken))
+      if (nextToken) restoreSession()
+    }
+
     window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
+    window.addEventListener(TOKEN_CHANGED_EVENT, handleTokenChange)
+    return () => {
+      window.removeEventListener('storage', handleStorage)
+      window.removeEventListener(TOKEN_CHANGED_EVENT, handleTokenChange)
+    }
   }, [restoreSession])
 
   useEffect(() => {
