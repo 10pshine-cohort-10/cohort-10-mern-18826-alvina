@@ -1,0 +1,13 @@
+const base =
+  'rounded-md px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#355941] disabled:cursor-not-allowed disabled:opacity-60'
+
+const variants = {
+  primary: 'bg-[#2f5139] text-white hover:bg-[#24422d]',
+  secondary:
+    'border border-[#ccd1cc] bg-white text-[#334136] hover:bg-[#f1f3f1]',
+}
+
+// variant: "primary" ya "secondary". Baqi props (type, onClick, disabled) seedha button ko jati hain
+export default function Button({ variant = 'primary', className = '', ...props }) {
+  return <button className={`${base} ${variants[variant]} ${className}`} {...props} />
+}
