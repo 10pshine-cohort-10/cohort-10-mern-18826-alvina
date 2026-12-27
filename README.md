@@ -194,7 +194,7 @@ The tests do not need a database or an `.env` file because the database layer is
 
 4. Never commit your SonarQube token to the repository.
 
-![SonarQube Analysis](./Screenshot%202026-12-21%20174655.png)
+![alt text](<Screenshot 2026-12-21 174655.png>)
 
 ## Security Notes
 
