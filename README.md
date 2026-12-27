@@ -72,6 +72,7 @@ npm install
 npm test                 # run all tests
 npm test -- --coverage   # run with coverage (report in frontend/coverage)
 npm test -- NotesSection # run one test file
+cd ..
 ```
 
 Tests live in `frontend/test/`, grouped by `api`, `components`, `context`, `hooks` and `utils`. They use a mocked `fetch`, so the backend does not need to be running.
@@ -82,6 +83,7 @@ Tests live in `frontend/test/`, grouped by `api`, `components`, `context`, `hook
 cd backend
 npm install
 npm test
+cd ..
 ```
 
 ### 1. Database
@@ -100,6 +102,7 @@ This creates the `users`, `revoked_tokens`, and `notes` tables.
 cd backend
 npm install
 cp .env.example .env
+cd ..
 ```
 
 Fill in the required values in `backend/.env`.
@@ -122,6 +125,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 Start the backend:
 
 ```bash
+cd backend
 npm run dev
 ```
 
@@ -188,6 +192,7 @@ Errors are returned as JSON, for example:
 cd backend
 npm test
 npm run test:coverage
+cd ..
 ```
 
 ### Frontend Tests (Jest + React Testing Library)
@@ -196,6 +201,7 @@ npm run test:coverage
 cd frontend
 npm test
 npm test -- --coverage
+cd ..
 ```
 
 The tests do not need a database or an `.env` file because the database layer is mocked.
@@ -205,7 +211,9 @@ The tests do not need a database or an `.env` file because the database layer is
 1. Run the backend tests with coverage:
 
    ```bash
+   cd backend
    npm run test:coverage
+   cd ..
    ```
 
    This creates `backend/coverage/lcov.info`.
