@@ -7,7 +7,10 @@ const noteRoutes= require('./routes/notes.routes')
 const app= express()
 
 app.disable('x-powered-by')
-const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://localhost:4173').split(',')
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://localhost:4173')
+  .split(',')
+  .map(origin => origin.trim())
+  .filter(Boolean)
 app.use(cors({ origin: allowedOrigins }))
 app.use(express.json())
 app.get('/',(req,res)=>{
