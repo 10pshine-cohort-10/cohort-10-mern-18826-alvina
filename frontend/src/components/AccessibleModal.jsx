@@ -7,6 +7,7 @@ export default function AccessibleModal({
   labelledBy,
   describedBy,
   initialFocusRef,
+  fallbackFocusRef,
   onClose,
   busy = false,
   backdropClassName = '',
@@ -27,6 +28,7 @@ export default function AccessibleModal({
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement
+    const fallbackFocus = fallbackFocusRef?.current
     const panel = panelRef.current
     const target = initialFocusRef?.current || panel?.querySelector(FOCUSABLE)
     target?.focus()
@@ -35,9 +37,12 @@ export default function AccessibleModal({
 
     return () => {
       document.body.style.overflow = previousOverflow
-      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus()
+      const target = previousFocusRef.current?.isConnected
+        ? previousFocusRef.current
+        : fallbackFocus
+      target?.focus()
     }
-  }, [initialFocusRef])
+  }, [initialFocusRef, fallbackFocusRef])
 
   useEffect(() => {
     const handleFocusIn = (event) => {

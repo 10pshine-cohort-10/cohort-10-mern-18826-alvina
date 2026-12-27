@@ -30,6 +30,7 @@ export default function NotesSection() {
   const [deleteError, setDeleteError] = useState("");
   const [editorSaving, setEditorSaving] = useState(false);
   const editorTitleRef = useRef(null);
+  const newNoteRef = useRef(null);
   // Note ki copy state mein hai, taake search ka naya jawab draft band na kare
   const editingNote = editing && editing !== "new" ? editing : null;
 
@@ -70,7 +71,7 @@ export default function NotesSection() {
           <p className="text-sm font-medium text-[#74806f]">My notebook</p>
           <h1 className="font-display mt-1 text-3xl font-bold">My notes</h1>
         </div>
-        <Button type="button" onClick={() => setEditing("new")}>
+        <Button ref={newNoteRef} type="button" onClick={() => setEditing("new")}>
           <span aria-hidden="true" className="mr-1.5">
             +
           </span>{" "}
@@ -197,6 +198,7 @@ export default function NotesSection() {
         <AccessibleModal
           labelledBy="note-editor-title"
           initialFocusRef={editorTitleRef}
+          fallbackFocusRef={newNoteRef}
           busy={editorSaving}
           onClose={() => {
             if (!editorSaving) setEditing(null);

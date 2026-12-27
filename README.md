@@ -59,8 +59,30 @@ Each layer has one job, which keeps the code easy to test and maintain.
 
 ### Requirements
 
-- Node.js 20 or newer
+- Node.js 22.18 or newer (22.x), or 24.11 or newer
 - PostgreSQL (a recent version)
+
+## Running the tests
+
+### Frontend (Jest + React Testing Library)
+
+```bash
+cd frontend
+npm install
+npm test                 # run all tests
+npm test -- --coverage   # run with coverage (report in frontend/coverage)
+npm test -- NotesSection # run one test file
+```
+
+Tests live in `frontend/test/`, grouped by `api`, `components`, `context`, `hooks` and `utils`. They use a mocked `fetch`, so the backend does not need to be running.
+
+### Backend (Mocha + Chai)
+
+```bash
+cd backend
+npm install
+npm test
+```
 
 ### 1. Database
 

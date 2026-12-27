@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import AuthProvider from '../../src/context/authContext.jsx'
 import { useAuth } from '../../src/hooks/useAuth'
+import { request } from '../../src/api/client'
 import { json, pendingFetch, user } from '../helpers'
 
 // Chhota sa component jo AuthProvider ki haalat dikhata hai aur uske buttons dabane deta hai
@@ -294,8 +295,7 @@ describe('AuthProvider', () => {
       localStorage.setItem('token', 'saved')
       global.fetch = jest.fn(() => json(200, { user }))
       function Caller() {
-        const { retrySession } = useAuth()
-        return <button onClick={() => retrySession()}>check again</button>
+        return <button onClick={() => request('/notes', { auth: true }).catch(() => {})}>check again</button>
       }
       render(
         <AuthProvider>
