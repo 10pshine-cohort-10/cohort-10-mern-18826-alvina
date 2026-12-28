@@ -259,8 +259,7 @@ describe('AuthProvider', () => {
     })
 
     it('does not wait forever when the server never answers (3 seconds at most)', async () => {
-      localStorage.setItem('token', 'saved')
-      global.fetch = jest.fn((url) => (url.endsWith('/auth/me') ? json(200, { user }) : new Promise(() => {})))
+      global.fetch = jest.fn(() => new Promise(() => {}))
       let finished = false
       function Waiter() {
         const { signOut } = useAuth()
@@ -281,12 +280,24 @@ describe('AuthProvider', () => {
           <Waiter />
         </AuthProvider>
       )
-      await screen.findByText('user:Alvina')
+      localStorage.setItem('token', 'saved')
 
-      await userEvent.setup().click(screen.getByRole('button', { name: 'wait for sign out' }))
+      jest.useFakeTimers()
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
 
-      expect(await screen.findByText('anonymous')).toBeInTheDocument() // pehle hi local logout
-      await waitFor(() => expect(finished).toBe(true), { timeout: 5000 })
+      await user.click(screen.getByRole('button', { name: 'wait for sign out' }))
+
+      expect(state()).toHaveTextContent('anonymous') // pehle hi local logout
+      expect(localStorage.getItem('token')).toBeNull()
+      expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer saved')
+      act(() => jest.advanceTimersByTime(2999))
+      expect(finished).toBe(false)
+      await act(async () => {
+        jest.advanceTimersByTime(1)
+        await Promise.resolve()
+      })
+      expect(finished).toBe(true)
+      jest.useRealTimers()
     }, 15000)
   })
 
