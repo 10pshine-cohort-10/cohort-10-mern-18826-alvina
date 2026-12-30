@@ -14,6 +14,16 @@ export default function AccessibleModal({
 }) {
   const panelRef = useRef(null)
   const previousFocusRef = useRef(null)
+  const backdropRef = useRef(null)
+
+  useEffect(() => {
+    const backdrop = backdropRef.current
+    const handleMouseDown = (event) => {
+      if (event.target === backdrop && !busy) onClose()
+    }
+    backdrop?.addEventListener('mousedown', handleMouseDown)
+    return () => backdrop?.removeEventListener('mousedown', handleMouseDown)
+  }, [busy, onClose])
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement
@@ -79,10 +89,8 @@ export default function AccessibleModal({
 
   return (
     <div
+      ref={backdropRef}
       className={`fixed inset-0 z-50 grid place-items-center p-4 ${backdropClassName}`}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !busy) onClose()
-      }}
     >
       <div
         ref={panelRef}

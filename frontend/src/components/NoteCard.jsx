@@ -5,7 +5,7 @@ import { excerpt, htmlToText } from '../utils/sanitize'
 const PREVIEW_LENGTH = 140
 
 // Formatting wale notes (list, heading waghera) ke liye "Show full note" bhi chahiye
-const HAS_FORMATTING = /<(ul|ol|h[1-3]|blockquote|pre|a|strong|b|em|i|u|s|code)[\s>]/i
+const HAS_FORMATTING = /<(ul|ol|h[1-3]|blockquote|pre|a|strong|b|em|i|u|s|code|br)[\s/>]|<\/p>\s*<p[\s>]/i
 
 export default function NoteCard({ note, onEdit, onDelete }) {
   const [expanded, setExpanded] = useState(false)

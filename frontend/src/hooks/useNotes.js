@@ -23,6 +23,7 @@ export function useNotes() {
     const nextSearch = searchQuery.trim()
     if (nextSearch === debouncedSearch) return undefined
     const timeout = window.setTimeout(() => {
+      setStatus('loading')
       // Purani search ka "Load more" ab bekaar hai
       pageGeneration.current += 1
       setLoadingMore(false)
@@ -93,7 +94,7 @@ export function useNotes() {
 
   useEffect(() => {
     let cancelled = false
-    loadFirstPage(() => cancelled)
+    void loadFirstPage(() => cancelled)
     return () => {
       cancelled = true
     }
@@ -102,7 +103,7 @@ export function useNotes() {
   const retry = useCallback(() => {
     setStatus('loading')
     setError('')
-    loadFirstPage()
+    void loadFirstPage()
   }, [loadFirstPage])
 
   const loadMore = useCallback(async () => {

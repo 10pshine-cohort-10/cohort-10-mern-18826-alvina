@@ -14,6 +14,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event) => {
+    setErrors([]);
     const { name, value } = event.target;
     setForm((previous) => ({ ...previous, [name]: value }));
   };
