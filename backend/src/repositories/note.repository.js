@@ -15,7 +15,15 @@ const remove= async(id, userId)=>{
   return result.rowCount>0
 }
 
-const findAllByUser= async(userId,{limit,offset})=>{
+const findAllByUser= async(userId,{limit,offset,search})=>{
+  if (search) {
+    const pattern=`%${search}%`
+    const {rows}= await pool.query(
+      'SELECT id,title,content,created_at,updated_at FROM notes WHERE user_id=$1 AND (title ILIKE $2 OR content ILIKE $2) ORDER BY updated_at DESC, id DESC LIMIT $3 OFFSET $4',
+      [userId,pattern,limit,offset]
+    )
+    return rows
+  }
   const {rows}= await pool.query('SELECT id,title,content,created_at,updated_at FROM notes WHERE user_id=$1 ORDER BY updated_at DESC, id DESC LIMIT $2 OFFSET $3',[userId,limit,offset])
   return rows
 }

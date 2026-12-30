@@ -47,8 +47,10 @@ const getNoteById=async(userId,id)=>{
   return toNote(note)
 }
 
-const getNotes= async(userId,{ limit, offset })=>{
-  const rows= await noteRepository.findAllByUser(userId,{limit,offset})
+const getNotes= async(userId,{ limit, offset, search })=>{
+  const options={limit,offset}
+  if(search) options.search=search
+  const rows= await noteRepository.findAllByUser(userId,options)
   return rows.map(toNote)
 }
 

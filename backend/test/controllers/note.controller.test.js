@@ -99,6 +99,14 @@ describe('note.controller', () => {
       expect(getNotes.firstCall.args[1]).to.deep.equal({ limit: 10, offset: 20 })
     })
 
+    it('passes a trimmed search term', async () => {
+      const getNotes = sinon.stub(noteService, 'getNotes').resolves([])
+
+      await noteController.getNotes({ userId: '4', query: { search: '  meeting  ' } }, res, next)
+
+      expect(getNotes.firstCall.args[1]).to.deep.equal({ limit: 50, offset: 0, search: 'meeting' })
+    })
+
     it('rejects a limit above 100', async () => {
       sinon.stub(noteService, 'getNotes')
 

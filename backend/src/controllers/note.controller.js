@@ -12,6 +12,7 @@ const noteSchema=z.object({
 const listQuerySchema= z.object({
   limit:z.coerce.number().int().min(1).max(100).default(50),
   offset: z.coerce.number().int().min(0).default(0),
+  search:z.string().trim().max(200,'search must be at most 200 characters').optional(),
 })
 
 const idSchema = z.coerce.number().int().positive().max(2147483647)

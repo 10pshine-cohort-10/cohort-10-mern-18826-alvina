@@ -87,6 +87,19 @@ describe('note.repository', () => {
       expect(values).to.deep.equal([4, 10, 20])
       expect(result).to.equal(rows)
     })
+
+    it('searches title and content with the limit and offset', async () => {
+      const rows = [{ id: 3 }]
+      query.resolves({ rows })
+
+      const result = await noteRepository.findAllByUser(4, { limit: 10, offset: 20, search: 'meeting' })
+
+      const [sql, values] = query.firstCall.args
+      expect(sql).to.include('title ILIKE $2 OR content ILIKE $2')
+      expect(sql).to.include('LIMIT $3 OFFSET $4')
+      expect(values).to.deep.equal([4, '%meeting%', 10, 20])
+      expect(result).to.equal(rows)
+    })
   })
 
   describe('findByIdAndUser', () => {
