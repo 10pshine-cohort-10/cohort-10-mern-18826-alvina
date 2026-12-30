@@ -24,16 +24,14 @@ export default function NotesSection() {
     removeNote,
   } = useNotes();
 
-  const [editing, setEditing] = useState(null); // null | 'new' | note ki id
+  const [editing, setEditing] = useState(null); // null | 'new' | edit hone wala note
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [editorSaving, setEditorSaving] = useState(false);
   const editorTitleRef = useRef(null);
-  const editingNote =
-    editing && editing !== "new"
-      ? notes.find((note) => note.id === editing)
-      : null;
+  // Note ki copy state mein hai, taake search ka naya jawab draft band na kare
+  const editingNote = editing && editing !== "new" ? editing : null;
 
   useEffect(() => {
     const handleStorage = (event) => {
@@ -56,7 +54,7 @@ export default function NotesSection() {
     setDeleteError("");
     try {
       await removeNote(noteToDelete.id);
-      if (editing === noteToDelete.id) setEditing(null);
+      if (editing?.id === noteToDelete.id) setEditing(null);
       closeDialog();
     } catch (err) {
       setDeleteError(err.message);
@@ -163,7 +161,7 @@ export default function NotesSection() {
             <NoteCard
               key={note.id}
               note={note}
-              onEdit={(item) => setEditing(item.id)}
+              onEdit={(item) => setEditing(item)}
               onDelete={setNoteToDelete}
             />
           ))}

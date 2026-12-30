@@ -103,13 +103,15 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleStorage = (event) => {
-  if (event.key !== "token" && event.key !== null) return;
+      if (event.key !== "token" && event.key !== null) return;
       restoreAttempt.current += 1;
       authAttempt.current += 1;
       setUser(null);
       setSessionError(null);
-      setLoading(Boolean(event.newValue));
-      if (event.newValue) restoreSession();
+      // event.newValue purana ho sakta hai, isliye abhi wala token parho
+      const token = getToken();
+      setLoading(Boolean(token));
+      if (token) restoreSession();
     };
 
     const handleTokenChange = (event) => {
