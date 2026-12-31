@@ -55,11 +55,13 @@ describe('app (routes, middleware order and wiring)', () => {
       expect(res.body.message).to.equal('Invalid JSON payload')
     })
 
-    it('allows cross-origin requests (CORS)', async () => {
-      const res = await request(app).get('/').set('Origin', 'http://localhost:5173')
+    for (const origin of ['http://localhost:5173', 'http://localhost:4173']) {
+      it(`allows cross-origin requests from ${origin}`, async () => {
+        const res = await request(app).get('/').set('Origin', origin)
 
-      expect(res.headers['access-control-allow-origin']).to.exist
-    })
+        expect(res.headers['access-control-allow-origin']).to.equal(origin)
+      })
+    }
   })
 
   describe('/auth routes', () => {

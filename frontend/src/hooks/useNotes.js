@@ -87,7 +87,7 @@ export function useNotes() {
         generation !== firstPageGeneration.current ||
         getToken() !== expectedToken
       ) return
-      setError(err.message)
+      setError(err.errors?.length ? err.errors.join(', ') : err.message)
       setStatus('error')
     }
   }, [debouncedSearch])
